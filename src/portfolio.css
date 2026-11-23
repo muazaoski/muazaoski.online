@@ -183,6 +183,7 @@ h1 em { color: #d92d35; font-family: Georgia, serif; font-weight: 400; }
 .ux-project { --ux-accent: #1687b6; min-width: 0; padding-top: 25px; border-top: 1px solid #00000024; }
 .ux-project--finance { --ux-accent: #b68b00; }
 .ux-project--unfrog { --ux-accent: #3b943a; }
+.ux-project--meriah { --ux-accent: #66744a; }
 .ux-project-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 24px; }
 .ux-project-name { display: flex; align-items: start; gap: 22px; min-width: 0; }
 .ux-project-index { margin-top: 4px; color: var(--ux-accent); font-size: 13px; font-weight: 700; }
@@ -220,6 +221,7 @@ h1 em { color: #d92d35; font-family: Georgia, serif; font-weight: 400; }
 [data-theme="dark"] .ux-project { border-color: #ffffff24; --ux-accent: #6ac5e9; }
 [data-theme="dark"] .ux-project--finance { --ux-accent: #f1cd58; }
 [data-theme="dark"] .ux-project--unfrog { --ux-accent: #91d282; }
+[data-theme="dark"] .ux-project--meriah { --ux-accent: #c3cf9a; }
 [data-theme="dark"] .ux-heading h2 em { color: #ff9da2; }
 [data-theme="dark"] .ux-heading > p > span, [data-theme="dark"] .ux-project-type, [data-theme="dark"] .ux-project-description, [data-theme="dark"] .ux-screen-caption p, [data-theme="dark"] .ux-screen-origin { color: #aaa8a2; }
 [data-theme="dark"] .ux-viewer, [data-theme="dark"] .ux-thumb { background: #191b1d; border-color: #ffffff24; }

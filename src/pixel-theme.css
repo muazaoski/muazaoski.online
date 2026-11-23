@@ -2308,6 +2308,10 @@ h2 em,
   --ux-accent: #2ECC71;
 }
 
+.ux-project--meriah {
+  --ux-accent: #E0B85C;
+}
+
 .ux-project-heading {
   display: flex;
   justify-content: space-between;
