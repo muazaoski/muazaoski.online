@@ -7,7 +7,8 @@ export function createFeaturedProjects({ media, openMedia, devMode, isAiLabeled 
   if (!container) return { render() {}, getSelection: () => [], setSelection() {}, setPicker() {} }
 
   const byId = new Map(media.map(item => [String(item.id), item]))
-  let rayaIds = projects[4].itemIds
+  const rayaIndex = projects.findIndex(project => project.title === 'Raya Store Deco')
+  let rayaIds = projects[rayaIndex]?.itemIds || []
   let activeIndex = 0
   let openPicker = () => {}
 
@@ -22,19 +23,20 @@ export function createFeaturedProjects({ media, openMedia, devMode, isAiLabeled 
 
   function getProjectData(index) {
     const project = projects[index]
-    const ids = index === 4 ? rayaIds : project.itemIds
+    const ids = index === rayaIndex ? rayaIds : project.itemIds
     const cover = byId.get(project.coverId || ids?.[0])
+    const poster = byId.get(project.posterId)?.src || cover?.poster || cover?.src
     const covers = project.coverIds ? project.coverIds.map(id => byId.get(id)).filter(Boolean) : (cover ? [cover] : [])
     const items = ids ? ids.map(id => byId.get(id)).filter(Boolean) : (cover ? [cover] : [])
     const isVideo = cover?.kind === 'video'
     const hasMedia = covers.length > 0
-    const copy = index === 4 && cover
+    const copy = index === rayaIndex && cover
       ? `${rayaIds.length} selected ${rayaIds.length === 1 ? 'piece' : 'pieces'} from the Hari Raya store decoration project.`
       : project.description
 
     let actionLabel = 'Selection coming soon'
     if (project.collectionId) actionLabel = 'Explore project'
-    else if (isVideo) actionLabel = 'Play film'
+    else if (isVideo) actionLabel = items.length > 1 ? 'Explore film & artwork' : 'Play film'
     else if (hasMedia) actionLabel = 'View artwork'
     else if (devMode) actionLabel = 'Pick artwork'
 
@@ -43,6 +45,7 @@ export function createFeaturedProjects({ media, openMedia, devMode, isAiLabeled 
       project,
       ids,
       cover,
+      poster,
       covers,
       items,
       isVideo,
@@ -78,7 +81,7 @@ export function createFeaturedProjects({ media, openMedia, devMode, isAiLabeled 
 
   function renderStage() {
     const data = getProjectData(activeIndex)
-    const { project, cover, covers, isVideo, hasMedia, copy, actionLabel } = data
+    const { project, cover, poster, covers, items, isVideo, hasMedia, copy, actionLabel } = data
     const projectNum = String(activeIndex + 1).padStart(2, '0')
     const totalNum = String(projects.length).padStart(2, '0')
 
@@ -108,11 +111,11 @@ export function createFeaturedProjects({ media, openMedia, devMode, isAiLabeled 
     } else if (isVideo) {
       mediaHtml = `
         <div class="stage-media-wrap stage-media-wrap--video">
-          <video class="stage-media-video" src="${cover.src}" poster="${cover.poster || ''}" muted loop playsinline preload="metadata"></video>
+          <video class="stage-media-video" src="${cover.src}" poster="${poster || ''}" muted loop playsinline preload="none"></video>
           <div class="stage-video-overlay" aria-hidden="true">
             <span class="stage-play-badge">
               <span class="stage-play-icon">▶</span>
-              <span>PLAY FILM (FULL VIEW)</span>
+              <span>${items.length > 1 ? 'EXPLORE FILM + ARTWORK' : 'PLAY FILM (FULL VIEW)'}</span>
             </span>
           </div>
           ${isAiLabeled(cover.id) ? '<span class="ai-label-badge" aria-label="AI-assisted"><img src="/icon/ai-label.webp" alt="" /></span>' : ''}
@@ -202,9 +205,9 @@ export function createFeaturedProjects({ media, openMedia, devMode, isAiLabeled 
               <div class="strip-media-frame">
                 <span class="strip-index-tag">${projectNum}</span>
                 ${cover ? `
-                  <img src="${cover.poster || cover.src}" alt="" width="${cover.width || 480}" height="${cover.height || 270}" loading="lazy" decoding="async" />
+                  <img src="${data.poster}" alt="" width="${cover.width || 480}" height="${cover.height || 270}" loading="lazy" decoding="async" />
                   ${isVideo ? `
-                    <video class="strip-video-preview" src="${cover.src}" poster="${cover.poster || ''}" muted loop playsinline preload="none" tabindex="-1"></video>
+                    <video class="strip-video-preview" src="${cover.src}" poster="${data.poster}" muted loop playsinline preload="none" tabindex="-1"></video>
                     <span class="strip-media-type" aria-hidden="true">VIDEO ▶</span>
                   ` : ''}
                   ${isAiLabeled(cover.id) ? '<span class="ai-label-badge" aria-label="AI-assisted"><img src="/icon/ai-label.webp" alt="" /></span>' : ''}
@@ -266,6 +269,12 @@ export function createFeaturedProjects({ media, openMedia, devMode, isAiLabeled 
           return
         }
         executeActiveProjectAction()
+      })
+      monitor.addEventListener('keydown', event => {
+        if (event.target === monitor && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+          executeActiveProjectAction()
+        }
       })
 
       // Hover playback for active stage video

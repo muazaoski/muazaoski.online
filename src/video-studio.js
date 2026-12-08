@@ -106,7 +106,7 @@ export function getVideoCategory(category) {
   return { key: 'other', label: 'Video', badge: 'VIDEO', color: '#04D9FF' }
 }
 
-const CHANNELS = [
+export const VIDEO_CHANNELS = [
   { key: 'all', num: 'CH 00', label: 'ALL REELS' },
   { key: 'ai-series', num: 'CH 01', label: 'AI SERIES' },
   { key: 'promo', num: 'CH 02', label: 'PRODUCT PROMO' },
@@ -117,7 +117,7 @@ const CHANNELS = [
   { key: 'wedding', num: 'CH 07', label: 'WEDDING FILM' }
 ]
 
-export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showMedia = () => {}, mix = [], isAiLabeled = () => false } = {}) {
+export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showMedia = () => {}, mix = [], isAiLabeled = () => false, galleryFilmId } = {}) {
   const section = document.querySelector(sectionSelector)
   if (!section) return
 
@@ -173,7 +173,7 @@ export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showM
   channelBar.setAttribute('role', 'tablist')
   channelBar.setAttribute('aria-label', 'Video categories')
 
-  channelBar.innerHTML = CHANNELS.map(ch => {
+  channelBar.innerHTML = VIDEO_CHANNELS.map(ch => {
     const count = counts[ch.key] || 0
     return `
       <button type="button" class="video-channel-tab${ch.key === 'all' ? ' is-active' : ''}" data-channel="${ch.key}" role="tab" aria-selected="${ch.key === 'all'}">
@@ -239,9 +239,13 @@ export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showM
   // Enhance each card in the grid with category badge & title overlay
   videoItems.forEach(v => {
     v.card.dataset.channel = v.cat.key
+    const artwork = document.createElement('div')
+    artwork.className = 'video-card-artwork'
+    artwork.append(...v.card.childNodes)
+    v.card.append(artwork)
 
     if (v.isAi && !v.card.querySelector('.ai-label-badge')) {
-      v.card.insertAdjacentHTML('beforeend', '<span class="ai-label-badge" aria-label="AI-assisted"><img src="/icon/ai-label.webp" alt="" /></span>')
+      artwork.insertAdjacentHTML('beforeend', '<span class="ai-label-badge" aria-label="AI-assisted"><img src="/icon/ai-label.webp" alt="" /></span>')
     }
 
     const badge = document.createElement('span')
@@ -249,7 +253,7 @@ export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showM
     badge.style.color = v.cat.color
     badge.style.borderColor = `${v.cat.color}50`
     badge.textContent = v.cat.badge
-    v.card.append(badge)
+    artwork.append(badge)
 
     const titleBar = document.createElement('div')
     titleBar.className = 'video-card-title-bar'
@@ -302,6 +306,7 @@ export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showM
   const theaterChannelBadge = theater.querySelector('[data-theater-channel]')
   const theaterTitle = theater.querySelector('[data-theater-title]')
   const theaterDesc = theater.querySelector('[data-theater-desc]')
+  const theaterEnlargeLabel = theater.querySelector('[data-action="enlarge"] span')
   const soundBtn = channelBar.querySelector('[data-action="sound"]')
 
   function getVisibleVideoItems() {
@@ -329,6 +334,7 @@ export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showM
     theaterChannelBadge.textContent = `[ ${videoData.cat.badge} // WORK ${videoData.workId} ]`
     theaterTitle.textContent = videoData.title
     theaterDesc.textContent = videoData.desc
+    theaterEnlargeLabel.textContent = videoData.workId === galleryFilmId ? 'OPEN FILM & BTS GALLERY' : 'WATCH IN THEATER MODAL'
 
     theaterVideo.poster = videoData.item.poster || ''
     theaterVideo.src = `${videoData.item.src}?audio=1`
@@ -363,33 +369,30 @@ export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showM
 
   // Filter Channel Tab Clicks
   const channelTabs = [...channelBar.querySelectorAll('.video-channel-tab')]
-  channelTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const channel = tab.dataset.channel
-      if (channel === activeChannel) return
+  function selectChannel(channel, play = false) {
+    const tab = channelTabs.find(item => item.dataset.channel === channel)
+    if (!tab || channel === activeChannel) return
 
-      audio.playChannelSwitch()
-      activeChannel = channel
+    if (play) audio.playChannelSwitch()
+    activeChannel = channel
 
-      channelTabs.forEach(t => {
-        t.classList.toggle('is-active', t === tab)
-        t.setAttribute('aria-selected', String(t === tab))
-      })
-
-      // Show/hide cards in grid
-      videoItems.forEach(v => {
-        const matches = activeChannel === 'all' || v.cat.key === activeChannel
-        v.card.classList.toggle('is-filtered-out', !matches)
-      })
-      syncReelsPreview()
-
-      // Load designated hero video of this category
-      const list = getVisibleVideoItems()
-      const heroId = CHANNEL_HEROES[channel]
-      const heroIdx = heroId ? list.findIndex(v => String(v.workId) === heroId) : 0
-      loadVideoIntoTheater(heroIdx !== -1 ? heroIdx : 0, true)
+    channelTabs.forEach(t => {
+      t.classList.toggle('is-active', t === tab)
+      t.setAttribute('aria-selected', String(t === tab))
     })
-  })
+
+    videoItems.forEach(v => {
+      const matches = activeChannel === 'all' || v.cat.key === activeChannel
+      v.card.classList.toggle('is-filtered-out', !matches)
+    })
+    syncReelsPreview()
+
+    const list = getVisibleVideoItems()
+    const heroId = CHANNEL_HEROES[channel]
+    const heroIdx = heroId ? list.findIndex(v => String(v.workId) === heroId) : 0
+    loadVideoIntoTheater(heroIdx !== -1 ? heroIdx : 0, play)
+  }
+  channelTabs.forEach(tab => tab.addEventListener('click', () => selectChannel(tab.dataset.channel, true)))
 
   // Sound toggle button
   soundBtn.addEventListener('click', () => {
@@ -464,4 +467,5 @@ export function initVideoStudio(sectionSelector, { mediaDescriptions = {}, showM
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) theaterVideo.pause()
   })
+  return { selectChannel }
 }

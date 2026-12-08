@@ -29,6 +29,7 @@ for path in paths:
     if not prior:
         next_id += 1
     kind = 'video' if path.suffix.lower() in video_extensions else 'image'
+    category = 'AI Series' if kind == 'video' and path.parent.name == 'BTS Avengers Project AI' else path.parent.name
     is_wedding_video = kind == 'video' and '/wedding hafiz/' in f'/{source.lower()}'
     is_feature_video = kind == 'video' and (is_wedding_video or '/vartcomp/' in f'/{source.lower()}')
     dest = out / f'{slug}.{"mp4" if kind == "video" else "webp"}'
@@ -37,7 +38,7 @@ for path in paths:
     unchanged = prior and dest.exists() and not needs_feature_upgrade and (prior.get('sha256') == digest or (kind == 'video' and 'sha256' not in prior and path.stat().st_mtime <= dest.stat().st_mtime))
     if unchanged:
         item = dict(prior)
-        item.update(category=path.parent.name, source=source)
+        item.update(category=category, source=source)
     else:
         if kind == 'image':
             with Image.open(path) as original:
@@ -55,7 +56,7 @@ for path in paths:
             subprocess.run(['ffmpeg', '-v', 'error', '-y', *poster_seek, '-i', str(dest), '-frames:v', '1', '-vf', f'scale={poster_width}:-1', '-quality', '92', str(poster)], check=True)
             with Image.open(poster) as image:
                 width, height = image.size
-        item = dict(id=slug, kind=kind, category=path.parent.name, source=source, src=f'/portfolio-media/{dest.name}', poster=f'/portfolio-media/{slug}-poster.webp' if kind == 'video' else None, width=width, height=height)
+        item = dict(id=slug, kind=kind, category=category, source=source, src=f'/portfolio-media/{dest.name}', poster=f'/portfolio-media/{slug}-poster.webp' if kind == 'video' else None, width=width, height=height)
         print(f'Updated {source}', flush=True)
     item['sha256'] = digest
     items.append(item)

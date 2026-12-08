@@ -35,7 +35,8 @@ export function enableVideoPreviews(media) {
     video.poster = item.poster
     video.src = `${item.src}?audio=1`
     activeCard = card
-    card.append(video)
+    const previewSurface = card.querySelector('.video-card-artwork') || card
+    previewSurface.append(video)
     card.classList.add('preview-playing')
     observer.observe(card)
     video.play().catch(() => { if (activeCard === card) stop() })

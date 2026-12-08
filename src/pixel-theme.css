@@ -1623,18 +1623,48 @@ h2 em,
 .collection-nav,
 [data-theme="dark"] .collection-nav {
   position: sticky;
-  top: 0;
+  top: 12px;
   z-index: 20;
   display: flex;
-  gap: 22px;
-  margin-inline: calc(clamp(16px, 3vw, 52px) * -1);
-  padding: 14px clamp(16px, 3vw, 52px);
-  overflow-x: auto;
-  color: var(--pixel-muted);
-  border: 0;
-  background: #000e;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 0;
+  margin: 10px auto 18px;
+  padding: 3px;
+  overflow: visible;
+  color: #cbd5df;
+  border: 1px solid #263747;
+  border-radius: 999px;
+  background: #080b10f5;
   backdrop-filter: blur(10px);
+  isolation: isolate;
+  box-shadow: 0 6px 22px #0008;
   scrollbar-width: none;
+}
+.collection-nav-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .5;
+  mask-image: linear-gradient(90deg, #000, #0004 38%, #0004 62%, #000);
+}
+.collection-nav-pattern::before {
+  content: '';
+  position: absolute;
+  inset: -84px 0 0 -84px;
+  background: url('/nav-flame-pattern.png') 0 0 / 84px 84px repeat;
+  animation: collection-pattern-drift 9s linear infinite;
+}
+@keyframes collection-pattern-drift {
+  to { transform: translate(84px, 84px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-nav-pattern::before { animation: none; }
 }
 .collection-nav::-webkit-scrollbar { display: none; }
 .collection-nav a,
@@ -1647,9 +1677,74 @@ h2 em,
   background: transparent;
   font-size: 12px;
 }
-.collection-nav a:hover,
-.collection-nav a[aria-current],
-[data-theme="dark"] .collection-nav a[aria-current] { color: var(--pixel-accent); background: transparent; }
+.collection-nav-group { position: relative; }
+.collection-nav-trigger,
+.collection-nav .collection-nav-direct {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 clamp(8px, 2vw, 16px);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+.collection-nav-trigger:hover,
+.collection-nav .collection-nav-direct:hover { color: var(--pixel-accent); background: #192634; }
+.collection-nav-trigger[aria-expanded="true"],
+.collection-nav-group.is-current > .collection-nav-trigger,
+.collection-nav .collection-nav-direct[aria-current] { color: var(--pixel-accent); background: #17202a; }
+.collection-nav-trigger[aria-expanded="true"] span { transform: rotate(180deg); }
+.collection-nav-trigger svg, .collection-nav-direct svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.collection-nav-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, calc(100vw - 32px));
+  max-height: min(65vh, 520px);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid #263947;
+  border-radius: 12px;
+  background: #10151d;
+  box-shadow: 0 15px 30px #000b;
+}
+.collection-nav-group::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 4px;
+}
+.collection-nav-group:has(.collection-nav-dropdown[hidden])::after { display: none; }
+.collection-nav .collection-nav-dropdown a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 3px;
+  color: #e2e8f1;
+  white-space: normal;
+}
+.collection-nav .collection-nav-dropdown a:is(:hover, :focus-visible, [aria-current]) { color: var(--pixel-accent); background: #192634; }
+@media (max-width: 680px) {
+  .collection-nav-trigger, .collection-nav .collection-nav-direct { gap: 4px; padding-inline: 5px; }
+  .collection-nav-group { position: static; }
+  .collection-nav-group::after { height: 6px; }
+  .collection-nav-dropdown { top: calc(100% + 4px); }
+}
 #montage { display: block; }
 #montage .collection { min-height: 0; opacity: 1; transform: none; }
 .collection-bar {
@@ -1949,7 +2044,7 @@ h2 em,
   border-right: 1px solid #1a202c;
 }
 
-.app-hero-monitor video {
+.app-hero-monitor > img {
   width: 100%;
   height: 100%;
   object-fit: cover;

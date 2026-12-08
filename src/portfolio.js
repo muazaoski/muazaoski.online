@@ -11,10 +11,12 @@ import { initFestiveStickers } from './festive-stickers.js'
 import { enableGreetingAutoplay } from './greeting-loop.js'
 import { isAiLabeled, createAiLabelDev } from './ai-label-dev.js'
 import { createFeaturedProjects } from './featured-projects.js'
+import featuredProjects from './featured-projects.json'
+import { createFilmGallery } from './film-gallery.js'
 import { initOrbitCreatives } from './orbit-creatives.js'
 import { readPromoCategories, createPromoSorter } from './promo-sorter.js'
 import { initRoomSimulator } from './room-simulator.js'
-import { initVideoStudio } from './video-studio.js'
+import { initVideoStudio, VIDEO_CHANNELS } from './video-studio.js'
 import { initVisitorRadar } from './visitor-radar.js'
 import { initLiveRoom } from './live-room.js'
 import { initVisitorMuseum } from './visitor-museum.js'
@@ -223,9 +225,66 @@ function renderPiece(item) {
 }
 const sectionNav = document.createElement('nav')
 sectionNav.className = 'collection-nav'
-sectionNav.setAttribute('aria-label', 'Artwork collections')
-sectionNav.innerHTML = collections.map(collection => `<a href="#${collection.id}">${collection.label}</a>`).join('') + '<a href="#ui-ux">UI & UX</a>'
+sectionNav.setAttribute('aria-label', 'Portfolio collections')
+const collectionIcons = {
+  images: '<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="6" cy="6" r="1"/><path d="m3 12 4-4 2 2 2-3 3 4"/></svg>',
+  videos: '<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="m7 5.5 3.5 2.5L7 10.5Z"/></svg>',
+  interface: '<svg aria-hidden="true" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M2 6h12M6 6v7"/></svg>'
+}
+function collectionMenu(id, label, icon, links) {
+  return `<div class="collection-nav-group">
+    <button class="collection-nav-trigger" type="button" aria-expanded="false" aria-controls="${id}">${icon}${label}<span aria-hidden="true">▾</span></button>
+    <div class="collection-nav-dropdown" id="${id}" hidden>${links}</div>
+  </div>`
+}
+const creativeLinks = collections.filter(collection => collection.id !== 'video-films')
+  .map(collection => `<a href="#${collection.id}">${escape(collection.label)}</a>`).join('')
+const videoLinks = VIDEO_CHANNELS.map(channel => `<a href="#video-films" data-video-channel="${channel.key}">${escape(channel.label)}</a>`).join('')
+sectionNav.innerHTML = '<span class="collection-nav-pattern" aria-hidden="true"></span>'
+  + collectionMenu('creative-nav', 'Images Creative', collectionIcons.images, creativeLinks)
+  + collectionMenu('videos-nav', 'Videos', collectionIcons.videos, videoLinks)
+  + `<a class="collection-nav-direct" href="#ui-ux">${collectionIcons.interface}UI &amp; UX</a>`
 document.querySelector('#montage').before(sectionNav)
+
+const collectionMenus = [...sectionNav.querySelectorAll('.collection-nav-group')]
+let openCollectionMenu = null
+let pinnedCollectionMenu = null
+function setCollectionMenu(active, pinned = false) {
+  openCollectionMenu = active
+  pinnedCollectionMenu = pinned ? active : null
+  for (const menu of collectionMenus) {
+    menu.querySelector('button').setAttribute('aria-expanded', String(menu === active))
+    menu.querySelector('.collection-nav-dropdown').hidden = menu !== active
+  }
+}
+for (const menu of collectionMenus) {
+  const trigger = menu.querySelector('button')
+  trigger.addEventListener('click', () => setCollectionMenu(pinnedCollectionMenu === menu ? null : menu, true))
+  menu.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && !pinnedCollectionMenu) setCollectionMenu(menu)
+  })
+  menu.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && openCollectionMenu === menu && !pinnedCollectionMenu && !menu.contains(document.activeElement)) setCollectionMenu(null)
+  })
+}
+sectionNav.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !openCollectionMenu) return
+  openCollectionMenu.querySelector('button').focus()
+  setCollectionMenu(null)
+})
+sectionNav.addEventListener('focusout', event => {
+  if (event.relatedTarget && !sectionNav.contains(event.relatedTarget)) setCollectionMenu(null)
+})
+document.addEventListener('pointerdown', event => {
+  if (!sectionNav.contains(event.target)) setCollectionMenu(null)
+})
+sectionNav.addEventListener('click', event => {
+  const link = event.target.closest('a')
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  if (link.dataset.videoChannel) videoStudio?.selectChannel(link.dataset.videoChannel)
+  if (openCollectionMenu) openCollectionMenu.querySelector('button').focus({ preventScroll: true })
+  setCollectionMenu(null)
+})
 document.querySelector('#montage').innerHTML = collections.map((collection, index) => `
   <section id="${collection.id}" class="collection" aria-labelledby="${collection.id}-title">
     <div class="collection-bar${collection.logo ? ' collection-bar--has-brand' : ''}"><span>${String(index + 1).padStart(2, '0')}</span>${collection.logo ? `<span class="collection-brand"><img src="${collection.logo}" alt="${collection.logoAlt || 'Bulan Bintang logo'}" width="120" height="94" loading="lazy" decoding="async" /></span>` : ''}<h2 id="${collection.id}-title">${collection.label}</h2><span class="collection-count">${collection.items.length} ${collection.items.length === 1 ? 'piece' : 'pieces'}</span><button class="section-share" type="button" data-share-section="${collection.id}" aria-label="Copy link to ${escape(collection.label)}"><span aria-hidden="true">↗</span><span>Share</span></button></div>
@@ -280,24 +339,19 @@ addEventListener('wheel', stopSharedScrollSettling, { once: true, passive: true 
 addEventListener('keydown', stopSharedScrollSettling, { once: true })
 addEventListener('load', scrollToSharedSection, { once: true })
 let scrollFrame = 0
-let activeCollection = ''
 function highlightCollection() {
   scrollFrame = 0
   let current = collections[0].id
   for (const collection of [...collections, { id: 'ui-ux' }]) {
     if (document.getElementById(collection.id).getBoundingClientRect().top <= 150) current = collection.id
   }
-  let activeLink = null
   sectionNav.querySelectorAll('a').forEach(link => {
-    if (link.hash === `#${current}`) {
+    if (!link.dataset.videoChannel && link.hash === `#${current}`) {
       link.setAttribute('aria-current', 'location')
-      activeLink = link
     } else link.removeAttribute('aria-current')
   })
-  if (current !== activeCollection) {
-    activeCollection = current
-    if (activeLink) sectionNav.scrollTo({ left: activeLink.offsetLeft - sectionNav.clientWidth / 2 + activeLink.clientWidth / 2, behavior: 'smooth' })
-  }
+  collectionMenus[0].classList.toggle('is-current', current !== 'video-films' && current !== 'ui-ux')
+  collectionMenus[1].classList.toggle('is-current', current === 'video-films')
 }
 addEventListener('scroll', () => {
   if (!scrollFrame) scrollFrame = requestAnimationFrame(highlightCollection)
@@ -436,7 +490,10 @@ if (photoSection) {
   photoIntro.textContent = 'Studio product photography created for e-commerce listings—capturing footwear silhouettes, material textures, and key angles under clean commercial lighting.'
   photoFlow?.before(photoIntro)
 }
-initVideoStudio('#video-films', { mediaDescriptions, showMedia, mix, isAiLabeled })
+const avengersProject = featuredProjects.find(project => project.coverId === '269')
+const avengersItems = avengersProject.itemIds.map(id => media.find(item => item.id === id)).filter(Boolean)
+const openAvengersGallery = createFilmGallery(avengersProject, avengersItems, mediaDescriptions)
+const videoStudio = initVideoStudio('#video-films', { mediaDescriptions, showMedia: openStudioMedia, mix, isAiLabeled, galleryFilmId: avengersProject.coverId })
 initVisitorRadar('#visitor-radar')
 initLiveRoom('#live-room')
 initVisitorMuseum('#visitor-museum')
@@ -446,6 +503,15 @@ const stopPreview = enableVideoPreviews(mix)
 const content = document.querySelector('#viewer-content')
 let currentIndex = 0
 let viewerItems = mix
+function openStudioMedia(index) {
+  if (mix[index]?.id === avengersProject.coverId) {
+    stopPreview()
+    openAvengersGallery()
+    return
+  }
+  viewerItems = mix
+  showMedia(index)
+}
 function syncViewerAiBadge(item = viewerItems[currentIndex]) {
   content.querySelector('.viewer-ai-badge')?.remove()
   if (!item || !isAiLabeled(item.id)) return
@@ -573,10 +639,18 @@ viewer.addEventListener('keydown', event => {
 let promoSorterInstance = null
 const devMode = false
 const featured = createFeaturedProjects({
-  media: mix,
+  media,
   devMode,
   isAiLabeled,
-  openMedia(items) { viewerItems = items; showMedia(0) }
+  openMedia(items) {
+    if (items[0]?.id === avengersProject.coverId) {
+      stopPreview()
+      openAvengersGallery()
+      return
+    }
+    viewerItems = items
+    showMedia(0)
+  }
 })
 if (devMode) {
   const tools = document.createElement('aside')
@@ -671,16 +745,15 @@ if (devMode) {
 
 const projects = [
   {
-    name: 'Unfrog',
+    name: 'Unfrog City',
     icon: '/frog.svg',
     url: 'https://frog.muazaoski.site',
-    category: '3D WEBGL GAME',
-    description: 'A 3D multiplayer frog arena featuring hop mechanics, tongue combat, and chaotic real-time physics. Hop into Frogstead, customize frog colors, and battle with players directly in your browser.',
+    category: '3D BROWSER GAME',
+    description: 'Hop through a colourful multiplayer city, browse food delivery jobs on the HopEats phone, and make your way from pickup to drop-off.',
     action: 'Launch Game',
-    video: '/app-previews/unfrog.mp4',
-    poster: '/app-previews/unfrog-poster.webp',
+    poster: '/ui-ux/unfrog-world.jpg?v=city',
     tag: 'FEATURED APP',
-    tech: 'THREE.JS / WEBSOCKETS / CANNON-ES'
+    tech: '3D / MULTIPLAYER / BROWSER'
   },
   {
     name: 'Workout',
@@ -721,11 +794,11 @@ const [featuredApp, ...otherApps] = projects
 
 document.querySelector('#projects').innerHTML = `
   <div class="apps-featured-hero">
-    <a class="app-hero-card" href="${featuredApp.url}" target="_blank" rel="noopener noreferrer" aria-label="Play ${featuredApp.name}, 3D multiplayer arena (new tab)">
+    <a class="app-hero-card" href="${featuredApp.url}" target="_blank" rel="noopener noreferrer" aria-label="Play ${featuredApp.name}, multiplayer food delivery game (new tab)">
       <div class="app-hero-monitor">
-        <video src="${featuredApp.video}" poster="${featuredApp.poster}" muted loop playsinline preload="metadata"></video>
+        <img src="${featuredApp.poster}" alt="" width="1280" height="900" loading="lazy" decoding="async" />
         <div class="app-hero-hud">
-          <span class="app-hud-tag"><span class="app-hud-pulse"></span>LIVE ARENA</span>
+          <span class="app-hud-tag"><span class="app-hud-pulse"></span>HOP PLAZA</span>
           <span class="app-hud-sub">MULTIPLAYER 3D</span>
         </div>
         <div class="app-hero-scanlines" aria-hidden="true"></div>
@@ -783,37 +856,6 @@ document.querySelector('#projects').innerHTML = `
     }).join('')}
   </div>
 `
-
-const heroCard = document.querySelector('.app-hero-card')
-if (heroCard) {
-  const video = heroCard.querySelector('video')
-  const playPreview = () => {
-    video.muted = true
-    video.play().catch(() => {})
-    heroCard.classList.add('is-previewing')
-  }
-  const stopPreview = () => {
-    video.pause()
-    video.currentTime = 0
-    heroCard.classList.remove('is-previewing')
-  }
-  heroCard.addEventListener('mouseenter', playPreview)
-  heroCard.addEventListener('mouseleave', () => {
-    if (document.activeElement !== heroCard) stopPreview()
-  })
-  heroCard.addEventListener('focus', playPreview)
-  heroCard.addEventListener('blur', () => {
-    if (!heroCard.matches(':hover')) stopPreview()
-  })
-  new IntersectionObserver(entries => {
-    if (!entries[0].isIntersecting) stopPreview()
-  }).observe(heroCard)
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopPreview()
-  })
-}
-
-
 
 function initCertCarousel() {
   const carousel = document.querySelector('[data-cert-carousel]')

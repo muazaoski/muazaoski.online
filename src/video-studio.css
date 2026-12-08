@@ -358,6 +358,18 @@
   cursor: pointer;
 }
 
+#video-reels-grid .mix-card.video {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+.video-card-artwork {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
 #video-films .mix-card .video-card-badge {
   position: absolute;
   top: 10px;
@@ -377,13 +389,11 @@
 }
 
 #video-films .mix-card .video-card-title-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  padding: 24px 10px 10px;
-  background: linear-gradient(to top, rgba(3, 4, 6, 0.95) 0%, rgba(3, 4, 6, 0.6) 60%, transparent 100%);
+  position: relative;
+  z-index: 3;
+  padding: 12px 10px;
+  border-top: 1px solid #354358;
+  background: #151b25;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -403,7 +413,7 @@
 
 .video-card-meta {
   font-size: 9px;
-  color: var(--pixel-accent);
+  color: #8aedff;
   font-family: monospace;
   letter-spacing: 0.04em;
 }
@@ -432,15 +442,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
 #video-films .mix-card.is-preview-hidden { display: none !important; }
-.video-reels-preview.is-collapsed::after {
-  content: "";
-  position: absolute;
-  z-index: 6;
-  inset: auto 0 0;
-  height: 180px;
-  background: linear-gradient(to top, #000 0%, #000c 32%, transparent 100%);
-  pointer-events: none;
-}
 #video-films .video-show-all {
   display: block;
   margin: 0 auto;
