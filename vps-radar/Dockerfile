@@ -2,7 +2,7 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY server.mjs ./
+COPY server.mjs portfolio-poll.mjs ./
 COPY room-presence.mjs ./
 COPY guestbook.mjs avatar-options.mjs ./
 RUN mkdir -p /app/data

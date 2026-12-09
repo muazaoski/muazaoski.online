@@ -10,7 +10,7 @@ test('real cheers group by country, persist, and preserve legacy totals', async 
   const dir = await mkdtemp(path.join(tmpdir(), 'radar-cheer-test-'))
   await copyFile(new URL('./server.mjs', import.meta.url), path.join(dir, 'server.mjs'))
   await copyFile(new URL('./room-presence.mjs', import.meta.url), path.join(dir, 'room-presence.mjs'))
-  for (const file of ['guestbook.mjs', 'avatar-options.mjs']) await copyFile(new URL(`./${file}`, import.meta.url), path.join(dir, file))
+  for (const file of ['guestbook.mjs', 'avatar-options.mjs', 'portfolio-poll.mjs']) await copyFile(new URL(`./${file}`, import.meta.url), path.join(dir, file))
   await mkdir(path.join(dir, 'data'))
   const database = path.join(dir, 'data', 'radar-stats.json')
   await writeFile(database, JSON.stringify({ cheers: 1861, countries: {}, totalVisits: 0 }))

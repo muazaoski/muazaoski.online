@@ -11,6 +11,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { createRoomPresence } from './room-presence.mjs'
 import { createGuestbook } from './guestbook.mjs'
+import { createPortfolioPoll } from './portfolio-poll.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = process.env.PORT || 3050
@@ -171,6 +172,7 @@ function sendJson(res, statusCode, data) {
   res.end(body)
 }
 
+const portfolioPoll = createPortfolioPoll(DATA_DIR, sendJson)
 const server = http.createServer(async (req, res) => {
   // Handle CORS Preflight
   if (req.method === 'OPTIONS') {
@@ -185,6 +187,8 @@ const server = http.createServer(async (req, res) => {
 
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`)
   const pathname = url.pathname.replace(/\/+$/, '') || '/'
+  const pollPrefix = '/api/radar/portfolio-poll/'
+  if (pathname.startsWith(pollPrefix)) return portfolioPoll(req, res, pathname.slice(pollPrefix.length))
 
   if (req.method === 'GET' && pathname === '/api/radar/guestbook') {
     return sendJson(res, 200, { success: true, entries: guestbook.list() })

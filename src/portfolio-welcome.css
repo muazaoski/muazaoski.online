@@ -1,0 +1,21 @@
+.portfolio-welcome {
+  position: fixed;
+  width: min(420px, calc(100% - 32px));
+  margin: auto;
+  padding: 28px;
+  border: 1px solid #2d4854;
+  border-radius: 16px;
+  background: #10151d;
+  color: #f4f8ff;
+  box-shadow: 0 20px 70px #0009;
+}
+.portfolio-welcome::backdrop { background: #0008; }
+.portfolio-welcome h2 { margin: 14px 0 18px; font-size: clamp(24px, 5vw, 33px); letter-spacing: -.03em; }
+.portfolio-welcome-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: transparent; color: inherit; font-size: 24px; }
+.portfolio-welcome-options:not([hidden]) { display: grid; gap: 8px; }
+.portfolio-welcome-options button { min-height: 48px; padding: 8px 12px; border: 1px solid #375060; border-radius: 6px; background: #192634; color: inherit; text-align: left; }
+.portfolio-welcome-options button:is(:hover, :focus-visible) { border-color: #04d9ff; color: #7deaff; }
+.portfolio-welcome-note { margin: 14px 0 0; color: #b4bfce; font-size: 11px; }
+@media (max-width: 540px) {
+  .portfolio-welcome { inset: auto 0 max(12px, env(safe-area-inset-bottom)); margin: 0 auto; padding: 20px; }
+}
