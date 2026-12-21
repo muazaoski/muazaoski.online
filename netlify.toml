@@ -3,6 +3,22 @@
   publish = "dist"
 
 [[redirects]]
+  from = "/game/draw-your-warrior"
+  to = "/warrior.html"
+  status = 200
+
+[[redirects]]
+  from = "/game.html"
+  to = "/game"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/game"
+  to = "/game.html"
+  status = 200
+
+[[redirects]]
   from = "/portfolio.html"
   to = "/portfolio"
   status = 301

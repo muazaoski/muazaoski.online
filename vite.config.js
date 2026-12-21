@@ -2,21 +2,28 @@ import { defineConfig } from 'vite'
 import { fileURLToPath } from 'node:url'
 
 const rewriteCleanPageUrls = (req, _res, next) => {
-  const cleanPage = (req.url || '').match(/^\/(portfolio|resume)\/?(?:[?#].*)?$/)
+  req.url = req.url?.replace(/^\/game\/draw-your-warrior\/?(?=\?|$)/, '/warrior.html')
+  const cleanPage = (req.url || '').match(/^\/(portfolio|resume|game)\/?(?:[?#].*)?$/)
   if (cleanPage) {
     req.url = req.url.replace(new RegExp(`^/${cleanPage[1]}/?`), `/${cleanPage[1]}.html`)
   }
   next()
 }
 
+function setup(server) {
+  server.middlewares.use(rewriteCleanPageUrls)
+  let api
+  server.middlewares.use((req, res, next) => {
+    if (req.url !== '/api/warrior') return next()
+    api ??= import('./warrior/http.mjs').then(({ handler }) => handler(server.httpServer))
+    api.then(handle => handle(req, res)).catch(next)
+  })
+}
+
 const cleanPageRoutes = {
   name: 'clean-page-routes',
-  configureServer(server) {
-    server.middlewares.use(rewriteCleanPageUrls)
-  },
-  configurePreviewServer(server) {
-    server.middlewares.use(rewriteCleanPageUrls)
-  }
+  configureServer: setup,
+  configurePreviewServer: setup
 }
 
 export default defineConfig({
@@ -25,6 +32,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
+        game: fileURLToPath(new URL('./game.html', import.meta.url)),
+        warrior: fileURLToPath(new URL('./warrior.html', import.meta.url)),
         portfolio: fileURLToPath(new URL('./portfolio.html', import.meta.url)),
         resume: fileURLToPath(new URL('./resume.html', import.meta.url))
       }

@@ -1,0 +1,19 @@
+services:
+  warrior:
+    image: node:22-alpine
+    container_name: muazaoski-warrior
+    user: node
+    working_dir: /app
+    command: node --experimental-default-type=module http.mjs --container
+    restart: unless-stopped
+    mem_limit: 256m
+    volumes:
+      - ./http.mjs:/app/http.mjs:ro
+      - ./server.mjs:/app/server.mjs:ro
+      - ./rules.js:/app/rules.js:ro
+      - ./data:/home/node
+    networks: [web]
+networks:
+  web:
+    external: true
+    name: froggame_web

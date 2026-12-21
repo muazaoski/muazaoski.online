@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fffaf0">
+  <title>Draw Your Warrior · muazaoski</title>
+  <link rel="icon" href="/warrior.svg">
+  <script type="module" src="/src/warrior.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/warrior.svg" alt="">Draw Your Warrior</div>
+    <div class="options">
+      <button id="sound" aria-label="Sound effects" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+          <path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+          <path class="silent" d="m16 9 6 6m0-6-6 6"/>
+        </svg>
+      </button>
+      <button id="help" aria-label="How to play">?</button>
+    </div>
+  </header>
+  <main><p role="status">Connecting to the arena…</p></main>
+  <footer><a href="/game" aria-label="muazaoski games"><img src="/logo.svg" width="16" alt="">muazaoski</a></footer>
+  <div id="toast" role="status"></div>
+  <dialog>
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2>How to duel</h2>
+    <p>Draw your head, sword and shield. Give your warrior a name. Your flag comes from your IP. Fight online or practise against Hank.</p>
+    <strong>Pick one secret move in 5 seconds.</strong>
+    <p>Slash beats Heavy · 24 damage<br>Guard beats Slash · 18 damage<br>Heavy beats Guard · 30 damage</p>
+    <p>Matching moves hit both players for 10 (Slash), 15 (Heavy) or 0 (Guard). Stats and critical hits modify damage.</p>
+    <p>Most health left by percentage after 10 rounds wins. Miss twice in a row and you forfeit. The clock keeps running here.</p>
+    <p>Ranked XP · Win 100 · Loss 35 · Draw 50<br>Practice and forfeits earn no XP.</p>
+  </dialog>
+</body>
+</html>
