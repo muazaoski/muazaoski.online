@@ -43,7 +43,7 @@ document.querySelector('#app').innerHTML = `
 
   <footer class="bottom">
     <nav class="contact" aria-label="Contact and personal links">
-      <button type="button" id="phone-app">WhatsApp</button>
+      <a href="https://www.linkedin.com/in/muazazri/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <button type="button" id="mail-app">Email</button>
       <button type="button" id="music-app" class="radio" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span><span class="radio-label">Radio off</span></button>
       <a href="/portfolio">Portfolio</a>
@@ -193,13 +193,5 @@ document.getElementById('mail-app').addEventListener('click', () => {
     <p class="modal-kicker">Email</p>
     <p class="modal-big">muazaoski@gmail.com</p>
     <a href="mailto:muazaoski@gmail.com" class="modal-action">Write to me →</a>
-  `)
-})
-
-document.getElementById('phone-app').addEventListener('click', () => {
-  showModal(`
-    <p class="modal-kicker">WhatsApp</p>
-    <img src="/qrphone.png" alt="QR code to start a WhatsApp chat" class="modal-qr" width="200" height="200" />
-    <a href="https://wa.link/q0lcu2" target="_blank" rel="noopener" class="modal-action">Open chat ↗</a>
   `)
 })
