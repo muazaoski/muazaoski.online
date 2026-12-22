@@ -1,0 +1,19 @@
+services:
+  qr:
+    image: node:22-alpine
+    container_name: muazaoski-qr
+    user: node
+    working_dir: /app
+    command: node http.mjs
+    restart: unless-stopped
+    mem_limit: 128m
+    volumes:
+      - ./http.mjs:/app/http.mjs:ro
+      - ./links.mjs:/app/links.mjs:ro
+      - ./sqlite.mjs:/app/sqlite.mjs:ro
+      - ./data:/data
+    networks: [web]
+networks:
+  web:
+    external: true
+    name: froggame_web

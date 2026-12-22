@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/src/qr.css">
+  <title>QR Studio · muazaoski</title>
+  <meta name="description" content="Make a custom QR code for your link. Free PNG, SVG and JPG downloads, no sign-up.">
+</head>
+<body>
+  <header><a href="/"><img src="/logo.svg" width="20" alt="">muazaoski</a><span>Free · No sign-up</span></header>
+  <main>
+    <h1>QR Studio<span>.</span></h1>
+    <p>Turn a link into a custom QR code.</p>
+    <form>
+      <section>
+        <label for="url">Destination URL</label>
+        <div class="url">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .4l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.4l-4 4a5 5 0 0 0 7 7l2-2"/></svg>
+          <input id="url" type="text" inputmode="url" placeholder="https://example.com" maxlength="2048" required autocomplete="url">
+        </div>
+        <fieldset><legend>Expires after</legend>
+          <div class="options">
+            <label><input type="radio" name="months" value="1" checked>1 month</label>
+            <label><input type="radio" name="months" value="3">3 months</label>
+            <label><input type="radio" name="months" value="9">9 months</label>
+            <label><input type="radio" name="months" value="12">1 year</label>
+          </div>
+        </fieldset>
+        <hr>
+        <div class="row"><h2>Customize</h2><button type="button" id="reset">Reset style</button></div>
+        <fieldset><legend>Pattern</legend>
+          <div class="options">
+            <label><input type="radio" name="shape" value="0" checked><i></i>Square</label>
+            <label><input type="radio" name="shape" value="3"><i></i>Soft</label>
+            <label><input type="radio" name="shape" value="5"><i></i>Dots</label>
+          </div>
+        </fieldset>
+        <div class="colors">
+          <label>QR color<span><input type="color" id="ink" value="#211e36"><output></output></span></label>
+          <label>Background<span><input type="color" id="paper" value="#ffffff"><output></output></span></label>
+        </div>
+        <label class="upload"><input type="file" id="logo" accept="image/png,image/jpeg,image/webp"><b>+</b><span id="filename">Add center logo</span></label>
+        <button id="remove" type="button" hidden>Remove logo</button>
+      </section>
+      <aside>
+        <div class="stage">
+          <small id="status">Sample preview</small>
+          <div id="preview"></div>
+        </div>
+        <div class="actions">
+          <fieldset><legend>File format</legend>
+            <div class="options">
+              <label><input type="radio" name="format" value="png" checked>PNG</label>
+              <label><input type="radio" name="format" value="svg">SVG</label>
+              <label><input type="radio" name="format" value="jpg">JPG</label>
+            </div>
+          </fieldset>
+          <button id="submit"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Generate &amp; download</span></button>
+          <p id="note" role="status"></p>
+        </div>
+      </aside>
+    </form>
+  </main>
+  <script type="module" src="/src/qr.js"></script>
+</body>
+</html>

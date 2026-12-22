@@ -3,6 +3,11 @@
   publish = "dist"
 
 [[redirects]]
+  from = "/qr"
+  to = "/qr.html"
+  status = 200
+
+[[redirects]]
   from = "/game/draw-your-warrior"
   to = "/warrior.html"
   status = 200

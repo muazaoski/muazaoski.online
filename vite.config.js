@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
+import { previewQR } from './qr/preview.mjs'
 import { fileURLToPath } from 'node:url'
 
 const rewriteCleanPageUrls = (req, _res, next) => {
   req.url = req.url?.replace(/^\/game\/draw-your-warrior\/?(?=\?|$)/, '/warrior.html')
-  const cleanPage = (req.url || '').match(/^\/(portfolio|resume|game)\/?(?:[?#].*)?$/)
+  const cleanPage = (req.url || '').match(/^\/(portfolio|resume|game|qr)\/?(?:[?#].*)?$/)
   if (cleanPage) {
     req.url = req.url.replace(new RegExp(`^/${cleanPage[1]}/?`), `/${cleanPage[1]}.html`)
   }
@@ -11,6 +12,7 @@ const rewriteCleanPageUrls = (req, _res, next) => {
 }
 
 function setup(server) {
+  server.middlewares.use(previewQR)
   server.middlewares.use(rewriteCleanPageUrls)
   let api
   server.middlewares.use((req, res, next) => {
@@ -32,6 +34,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
+        qr: fileURLToPath(new URL('./qr.html', import.meta.url)),
         game: fileURLToPath(new URL('./game.html', import.meta.url)),
         warrior: fileURLToPath(new URL('./warrior.html', import.meta.url)),
         portfolio: fileURLToPath(new URL('./portfolio.html', import.meta.url)),

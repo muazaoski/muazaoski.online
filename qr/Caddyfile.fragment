@@ -1,0 +1,9 @@
+    @qr {
+        host frog.muazaoski.site
+        path /api/qr /q/*
+    }
+    handle @qr {
+        reverse_proxy muazaoski-qr:3052 {
+            header_up X-Real-IP {remote_host}
+        }
+    }
