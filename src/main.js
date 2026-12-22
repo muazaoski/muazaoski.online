@@ -1,8 +1,6 @@
 import './home.css'
 
 const apps = [
-  { name: 'Portfolio', icon: '/portfolio.svg', url: '/portfolio', host: 'muazaoski.site/portfolio', target: '_self' },
-  { name: 'Resume', icon: '/resume.svg', url: '/resume', host: 'muazaoski.site/resume', target: '_self' },
   { name: 'Meriah', icon: '/meriah.svg', url: 'https://meriah.muazaoski.site', host: 'meriah.muazaoski.site', target: '_blank' },
   { name: 'Unfrog', icon: '/frog.svg', url: 'https://frog.muazaoski.site', host: 'frog.muazaoski.site', target: '_blank' },
   { name: 'MeruWar', icon: '/meruwar.svg', url: 'https://meruwar.muazaoski.site', host: 'meruwar.muazaoski.site', target: '_blank' },
@@ -44,10 +42,12 @@ document.querySelector('#app').innerHTML = `
   </main>
 
   <footer class="bottom">
-    <nav class="contact" aria-label="Contact">
+    <nav class="contact" aria-label="Contact and personal links">
       <button type="button" id="phone-app">WhatsApp</button>
       <button type="button" id="mail-app">Email</button>
       <button type="button" id="music-app" class="radio" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span><span class="radio-label">Radio off</span></button>
+      <a href="/portfolio">Portfolio</a>
+      <a href="/resume">Resume</a>
     </nav>
     <p class="fine">© ${new Date().getFullYear()} muazaoski</p>
   </footer>

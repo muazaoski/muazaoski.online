@@ -6,17 +6,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 // stepped relief, rendered white. Hovering (or focusing the matching link)
 // lifts the tile and lets the icon's original colours come back.
 
-// [x, z, rotationY] on the table: a loose 3x3, placed by eye rather than snapped.
+// [x, z, rotationY] on the table: three staggered rows, placed by eye.
 const LAYOUT = [
-  [-1.42, -1.3, 0.12],
-  [0.0, -1.42, -0.07],
-  [1.4, -1.26, 0.18],
+  [-0.72, -1.3, 0.12],
+  [0.72, -1.42, -0.07],
   [-1.36, 0.04, -0.1],
   [0.04, -0.06, 0.09],
   [1.44, 0.08, -0.14],
-  [-1.4, 1.36, 0.06],
-  [-0.02, 1.3, 0.24],
-  [1.38, 1.4, -0.05]
+  [-0.72, 1.36, 0.06],
+  [0.72, 1.3, 0.24]
 ]
 
 const PLASTER_BASE = new THREE.Color('#efefed')

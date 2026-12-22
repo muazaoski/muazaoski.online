@@ -175,7 +175,8 @@ button { font: inherit; color: inherit; }
 
 /* Footer */
 .contact { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.contact button {
+.contact button,
+.contact a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -187,10 +188,13 @@ button { font: inherit; color: inherit; }
   font-size: 11px;
   letter-spacing: .06em;
   text-transform: uppercase;
+  text-decoration: none;
   border-bottom: 1px solid transparent;
 }
 .contact button:hover,
-.contact button:focus-visible { border-bottom-color: currentColor; outline: none; }
+.contact button:focus-visible,
+.contact a:hover,
+.contact a:focus-visible { border-bottom-color: currentColor; outline: none; }
 
 .radio-dot {
   width: 7px;
