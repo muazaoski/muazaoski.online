@@ -70,13 +70,9 @@ export function initStickyNotes(room) {
     for (const [index, note] of entries.slice(0, shown).entries()) {
       const button = document.createElement('button')
       button.type = 'button'
-      button.className = `sticky-note tone-${index % 4}`
-      button.style.setProperty('--tilt', `${[-4, 3, -2, 5, -3, 2][index % 6]}deg`)
+      const variant = index % 3 + 1
+      button.className = `sticky-note sketch-${variant}`
       button.setAttribute('aria-label', `Read note from ${note.name}`)
-      const message = document.createElement('span'), byline = document.createElement('span')
-      message.className = 'sticky-snippet'; message.textContent = note.message
-      byline.className = 'sticky-byline'; byline.append(flagFor(note), document.createTextNode(note.name))
-      button.append(message, byline)
       button.addEventListener('click', () => showNote(note))
       wall.append(button)
     }
@@ -120,6 +116,7 @@ export function initStickyNotes(room) {
     } catch (err) { error.textContent = err.name === 'TimeoutError' || err.name === 'TypeError' ? 'Connection interrupted. Check the wall before trying again.' : err.message }
     finally { submitting = false; submit.disabled = false }
   })
+  render()
   load()
   setInterval(load, 20000)
 }
