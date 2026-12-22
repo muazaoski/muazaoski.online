@@ -31,7 +31,7 @@ document.querySelector('#app').innerHTML = `
   <main class="home">
     <section class="intro">
       <h1 class="title">muazaoski</h1>
-      <p class="lede">Apps, games and tools I build, cast in plaster. Touch one and its colour comes back.</p>
+      <p class="lede">Apps, games and tools I build</p>
       <ul class="index" id="index">${apps.map(renderLink).join('')}</ul>
     </section>
 
