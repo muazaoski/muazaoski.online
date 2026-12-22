@@ -1,20 +1,22 @@
 import './home.css'
+import { initStickyNotes } from './sticky-notes.js'
 
 const apps = [
-  { name: 'Meriah', icon: '/meriah.svg', url: 'https://meriah.muazaoski.site', host: 'meriah.muazaoski.site', target: '_blank' },
-  { name: 'Unfrog', icon: '/frog.svg', url: 'https://frog.muazaoski.site', host: 'frog.muazaoski.site', target: '_blank' },
-  { name: 'MeruWar', icon: '/meruwar.svg', url: 'https://meruwar.muazaoski.site', host: 'meruwar.muazaoski.site', target: '_blank' },
-  { name: 'Workout', icon: '/workout.svg', url: 'https://workout.muazaoski.site', host: 'workout.muazaoski.site', target: '_blank' },
-  { name: 'Size Chart', icon: '/sizechart.svg', url: 'https://chart.muazaoski.site', host: 'chart.muazaoski.site', target: '_blank' },
-  { name: 'FinanceMe', icon: '/financeme-02.svg', url: 'https://financeme.cc', host: 'financeme.cc', target: '_blank', status: 'Discontinued' },
-  { name: 'OCR', icon: '/ocr.svg', url: 'https://ocr.muazaoski.site', host: 'ocr.muazaoski.site', target: '_blank' }
+  { name: 'Meriah', url: 'https://meriah.muazaoski.site', host: 'meriah.muazaoski.site', target: '_blank' },
+  { name: 'Unfrog', url: 'https://frog.muazaoski.site', host: 'frog.muazaoski.site', target: '_blank' },
+  { name: 'MeruWar', url: 'https://meruwar.muazaoski.site', host: 'meruwar.muazaoski.site', target: '_blank' },
+  { name: 'Workout', url: 'https://workout.muazaoski.site', host: 'workout.muazaoski.site', target: '_blank' },
+  { name: 'Size Chart', url: 'https://chart.muazaoski.site', host: 'chart.muazaoski.site', target: '_blank' },
+  { name: 'FinanceMe', url: 'https://financeme.cc', host: 'financeme.cc', target: '_blank', status: 'Discontinued' },
+  { name: 'OCR', url: 'https://ocr.muazaoski.site', host: 'ocr.muazaoski.site', target: '_blank' },
+  { name: 'QR Studio', url: '/qr', host: 'muazaoski.site/qr', target: '_self' }
 ]
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
-const renderLink = (app, i) => `
+const renderLink = (app) => `
   <li>
-    <a class="index-link${app.status ? ' is-retired' : ''}" href="${app.url}" data-index="${i}"
+    <a class="index-link${app.status ? ' is-retired' : ''}" href="${app.url}"
        ${app.target === '_blank' ? 'target="_blank" rel="noopener"' : ''}>
       <span class="index-name">${escapeHtml(app.name)}</span>
       <span class="index-host">${escapeHtml(app.status || app.host)}</span>
@@ -24,21 +26,17 @@ const renderLink = (app, i) => `
 
 document.querySelector('#app').innerHTML = `
   <header class="top">
-    <a class="mark" href="/" aria-label="muazaoski home"><img src="/logo.svg" alt="" width="14" height="19" />muazaoski</a>
     <p class="clock"><span>Kuala Lumpur</span> <time id="clock">--:--</time></p>
   </header>
 
   <main class="home">
     <section class="intro">
-      <h1 class="title">muazaoski</h1>
+      <h1 class="title"><img src="/logo.svg" alt="" width="14" height="19" />muazaoski</h1>
       <p class="lede">Apps, games and tools I build</p>
       <ul class="index" id="index">${apps.map(renderLink).join('')}</ul>
     </section>
 
-    <div class="stage" id="stage" aria-hidden="true">
-      <canvas id="scene"></canvas>
-      <p class="caption" id="caption"></p>
-    </div>
+    <section class="sticky-room" id="sticky-room" aria-label="Visitor message wall"></section>
   </main>
 
   <footer class="bottom">
@@ -60,78 +58,14 @@ document.querySelector('#app').innerHTML = `
   </div>
 `
 
+initStickyNotes(document.getElementById('sticky-room'))
+
 // Clock, Malaysia time
 const clockEl = document.getElementById('clock')
 const clockFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' })
 const updateClock = () => { clockEl.textContent = clockFmt.format(new Date()) }
 updateClock()
 setInterval(updateClock, 15000)
-
-// 3D scene
-const stage = document.getElementById('stage')
-const caption = document.getElementById('caption')
-const links = [...document.querySelectorAll('.index-link')]
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-const showCaption = (index) => {
-  links.forEach((l, i) => l.classList.toggle('is-active', i === index))
-  if (index < 0) {
-    caption.classList.remove('is-visible')
-    return
-  }
-  const app = apps[index]
-  caption.innerHTML = `<strong>${escapeHtml(app.name)}</strong> ${escapeHtml(app.status || app.host)}`
-  caption.classList.add('is-visible')
-}
-
-const openApp = (index) => {
-  const app = apps[index]
-  if (!app) return
-  if (app.target === '_blank') window.open(app.url, '_blank', 'noopener')
-  else window.location.href = app.url
-}
-
-const hasWebGL = (() => {
-  try {
-    const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch {
-    return false
-  }
-})()
-
-if (hasWebGL) {
-  import('./home-scene.js')
-    .then(({ initHomeScene }) =>
-      initHomeScene({
-        stage,
-        canvas: document.getElementById('scene'),
-        apps,
-        reduceMotion,
-        onHover: showCaption,
-        onSelect: (index) => setTimeout(() => openApp(index), 160)
-      })
-    )
-    .then((scene) => {
-      document.documentElement.classList.add('has-scene')
-      links.forEach((link) => {
-        const i = Number(link.dataset.index)
-        const on = () => { scene.highlight(i); showCaption(i) }
-        const off = () => { scene.highlight(-1); showCaption(-1) }
-        link.addEventListener('pointerenter', on)
-        link.addEventListener('focus', on)
-        link.addEventListener('pointerleave', off)
-        link.addEventListener('blur', off)
-        link.addEventListener('pointerdown', () => scene.press(i))
-      })
-    })
-    .catch((err) => {
-      console.error('3D scene failed to start:', err)
-      document.documentElement.classList.add('no-scene')
-    })
-} else {
-  document.documentElement.classList.add('no-scene')
-}
 
 // Radio
 const musicStreams = ['https://audio1.syok.my/hitz', 'https://stream.zeno.fm/fyn8eh3h5f8uv']

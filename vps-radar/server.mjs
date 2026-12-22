@@ -10,7 +10,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { createRoomPresence } from './room-presence.mjs'
-import { createGuestbook } from './guestbook.mjs'
+import { createGuestbook, createStickyNoteHandler } from './guestbook.mjs'
 import { createPortfolioPoll } from './portfolio-poll.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -89,6 +89,7 @@ let store = {
 // Keeps visits clean: 1 visit recorded per visitor IP every 2 hours
 const recentVisitors = new Map()
 const guestbook = createGuestbook(path.join(DATA_DIR, 'guestbook.json'))
+const stickyNotes = createStickyNoteHandler(path.join(DATA_DIR, 'sticky-notes.json'))
 const VISITOR_COOLDOWN_MS = 2 * 60 * 60 * 1000 // 2 hours
 
 function loadDatabase() {
@@ -189,6 +190,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname.replace(/\/+$/, '') || '/'
   const pollPrefix = '/api/radar/portfolio-poll/'
   if (pathname.startsWith(pollPrefix)) return portfolioPoll(req, res, pathname.slice(pollPrefix.length))
+  if (pathname === '/api/radar/sticky-notes') return stickyNotes(req, res, hashIp(getClientIp(req)))
 
   if (req.method === 'GET' && pathname === '/api/radar/guestbook') {
     return sendJson(res, 200, { success: true, entries: guestbook.list() })

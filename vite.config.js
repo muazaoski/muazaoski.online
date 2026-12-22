@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
 import { previewQR } from './qr/preview.mjs'
 import { fileURLToPath } from 'node:url'
+import { mkdirSync } from 'node:fs'
+import { createStickyNoteHandler } from './vps-radar/guestbook.mjs'
 
 const rewriteCleanPageUrls = (req, _res, next) => {
   req.url = req.url?.replace(/^\/game\/draw-your-warrior\/?(?=\?|$)/, '/warrior.html')
@@ -12,6 +14,13 @@ const rewriteCleanPageUrls = (req, _res, next) => {
 }
 
 function setup(server) {
+  const dataDir = fileURLToPath(new URL('./vps-radar/data/', import.meta.url))
+  mkdirSync(dataDir, { recursive: true })
+  const notes = createStickyNoteHandler(dataDir + 'sticky-notes-preview.json')
+  server.middlewares.use((req, res, next) => {
+    if (req.url !== '/api/radar/sticky-notes') return next()
+    notes(req, res, req.socket.remoteAddress).catch(next)
+  })
   server.middlewares.use(previewQR)
   server.middlewares.use(rewriteCleanPageUrls)
   let api

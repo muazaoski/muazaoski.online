@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { AVATAR_OPTIONS } from './avatar-options.mjs'
+import { AVATAR_OPTIONS, DEFAULT_AVATAR } from './avatar-options.mjs'
 
 export function createGuestbook(file) {
   // Separate from visit/cheer totals. Never silently overwrite a broken guestbook.
@@ -35,5 +35,29 @@ export function createGuestbook(file) {
       cooldowns.set(visitorKey, now)
       return { status: 201, entry }
     }
+  }
+}
+
+// Keep homepage notes in their own store, with the same validation and rate limit.
+export function createStickyNoteHandler(file) {
+  const book = createGuestbook(file)
+  const publicNote = ({ id, name, message, code, country, createdAt }) => ({ id, name, message, code, country, createdAt })
+  return async (req, res, visitorKey) => {
+    const send = (status, data) => {
+      res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' })
+      res.end(JSON.stringify(data))
+    }
+    if (req.method === 'GET') return send(200, { entries: book.list().map(publicNote) })
+    if (req.method !== 'POST') return send(405, { error: 'Method not allowed.' })
+    let body = ''
+    for await (const chunk of req) {
+      body += chunk
+      if (Buffer.byteLength(body) > 8192) return send(413, { error: 'Message too large.' })
+    }
+    let payload
+    try { payload = JSON.parse(body) } catch { return send(400, { error: 'Invalid submission.' }) }
+    const code = typeof payload?.code === 'string' ? payload.code.toUpperCase() : 'ZZ'
+    const result = book.post({ ...payload, avatar: DEFAULT_AVATAR }, visitorKey, code)
+    return send(result.status, result.entry ? { entry: publicNote(result.entry) } : { error: result.error })
   }
 }
